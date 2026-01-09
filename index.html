@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Système de Gestion Hospitalière</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #1976d2;
+            --primary-dark: #1565c0;
+            --primary-light: #42a5f5;
+            --accent-color: #4caf50;
+            --bg-gradient-1: #e3f2fd;
+            --bg-gradient-2: #bbdefb;
+            --card-bg: #ffffff;
+            --text-primary: #1565c0;
+            --text-secondary: #424242;
+            --text-muted: #546e7a;
+            --border-color: #e3f2fd;
+            --shadow: rgba(0,0,0,0.08);
+            --shadow-hover: rgba(25, 118, 210, 0.2);
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #42a5f5;
+            --primary-dark: #1976d2;
+            --primary-light: #64b5f6;
+            --accent-color: #66bb6a;
+            --bg-gradient-1: #1a1a2e;
+            --bg-gradient-2: #16213e;
+            --card-bg: #2d2d44;
+            --text-primary: #64b5f6;
+            --text-secondary: #e0e0e0;
+            --text-muted: #b0b0b0;
+            --border-color: #3d3d5c;
+            --shadow: rgba(0,0,0,0.3);
+            --shadow-hover: rgba(66, 165, 245, 0.3);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 100%);
+            min-height: 100vh;
+            transition: background 0.3s ease;
+        }
+
+        .medical-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                repeating-linear-gradient(90deg, rgba(33, 150, 243, 0.03) 0px, transparent 1px, transparent 40px, rgba(33, 150, 243, 0.03) 41px),
+                repeating-linear-gradient(0deg, rgba(33, 150, 243, 0.03) 0px, transparent 1px, transparent 40px, rgba(33, 150, 243, 0.03) 41px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+            position: relative;
+            z-index: 1;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .settings-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px var(--shadow-hover);
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+
+        .settings-btn:hover {
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-content h2 {
+            color: var(--text-primary);
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .settings-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--bg-gradient-1);
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .settings-section h3 {
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .toggle-container label {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #ccc;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: var(--primary-color);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            top: 3px;
+            left: 3px;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active::after {
+            left: 33px;
+        }
+
+        .language-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .lang-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 12px;
+            background: var(--border-color);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+        }
+
+        .lang-btn.active {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            color: white;
+        }
+
+        .btn-close {
+            background: linear-gradient(135deg, #f44336 0%, #e57373 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 20px;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            padding: 50px;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px var(--shadow);
+            width: 100%;
+            max-width: 450px;
+            border-top: 8px solid var(--primary-color);
+        }
+
+        .login-card h1 {
+            text-align: center;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-size: 32px;
+        }
+
+        .login-card p {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 35px;
+            font-size: 16px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: var(--card-bg);
+            color: var(--text-secondary);
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--shadow-hover);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 6px 25px var(--shadow-hover);
+        }
+
+        .btn-login:hover {
+            transform: translateY(-3px);
+        }
+
+        .main-container {
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: var(--card-bg);
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .header h2 {
+            color: var(--text-primary);
+            font-size: 26px;
+        }
+
+        .btn-back {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 20px 0;
+        }
+
+        .service-card {
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 30px 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s;
+            box-shadow: 0 8px 25px var(--shadow);
+            border: 2px solid transparent;
+        }
+
+        .service-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary-color);
+        }
+
+        .service-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--bg-gradient-1) 0%, var(--bg-gradient-2) 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .service-icon img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+        }
+
+        .service-card h3 {
+            color: var(--text-primary);
+            font-size: 19px;
+            font-weight: 600;
+        }
+
+        .search-bar {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px var(--shadow);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-bar input {
+            flex: 1;
+            min-width: 280px;
+            padding: 14px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 16px;
+            background: var(--card-bg);
+            color: var(--text-secondary);
+        }
+
+        .btn-add {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, var(--accent-color) 0%, #66bb6a 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .chambres-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .chambre-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px var(--shadow);
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .chambre-card h3 {
+            color: var(--text-primary);
+            margin-bottom: 18px;
+            font-size: 22px;
+        }
+
+        .lits-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .lit-card {
+            background: var(--bg-gradient-1);
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid var(--border-color);
+        }
+
+        .lit-card h4 {
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .btn-lit {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .btn-lit.libre {
+            background: linear-gradient(135deg, var(--accent-color) 0%, #66bb6a 100%);
+            color: white;
+        }
+
+        .patient-form {
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px var(--shadow);
+            margin-bottom: 25px;
+            border-top: 5px solid var(--primary-color);
+        }
+
+        .form-section {
+            margin-bottom: 35px;
+            padding: 25px;
+            background: var(--bg-gradient-1);
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .form-section h3 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--border-color);
+            font-size: 22px;
+        }
+
+        .photo-upload {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .photo-preview {
+            width: 160px;
+            height: 160px;
+            border: 3px dashed var(--primary-color);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: var(--bg-gradient-1);
+            overflow: hidden;
+        }
+
+        .photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-preview span {
+            font-size: 50px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 15px;
+            background: var(--card-bg);
+            color: var(--text-secondary);
+        }
+
+        .form-group textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .postop-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .postop-table th,
+        .postop-table td {
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .postop-table th {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        .postop-table td {
+            background: var(--card-bg);
+            color: var(--text-secondary);
+        }
+
+        .postop-table input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--card-bg);
+            color: var(--text-secondary);
+        }
+
+        .btn-save {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--accent-color) 0%, #66bb6a 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 25px;
+        }
+
+        .qr-section {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px var(--shadow);
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .qr-section h3 {
+            color: var(--text-primary);
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+
+        #qrcode {
+            display: inline-block;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+        }
+
+        .app-link {
+            margin-top: 25px;
+            padding: 20px;
+            background: var(--bg-gradient-1);
+            border-radius: 12px;
+            word-break: break-all;
+        }
+
+        .app-link a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .services-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            .service-icon {
+                width: 90px;
+                height: 90px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="medical-pattern"></div>
+    <button class="settings-btn" onclick="openSettings()">⚙️</button>
+
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <h2 data-i18n="settings">⚙️ Paramètres</h2>
+            
+            <div class="settings-section">
+                <h3 data-i18n="theme">🌙 Thème</h3>
+                <div class="toggle-container">
+                    <label data-i18n="dark_mode">Mode sombre</label>
+                    <div class="toggle-switch" id="themeToggle" onclick="toggleTheme()"></div>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3 data-i18n="language">🌍 Langue</h3>
+                <div class="language-buttons">
+                    <button class="lang-btn active" onclick="changeLanguage('fr')">🇫🇷 Français</button>
+                    <button class="lang-btn" onclick="changeLanguage('ar')">🇩🇿 العربية</button>
+                    <button class="lang-btn" onclick="changeLanguage('en')">🇬🇧 English</button>
+                </div>
+            </div>
+
+            <button class="btn-close" onclick="closeSettings()" data-i18n="close">✅ Fermer</button>
+        </div>
+    </div>
+
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="login-card">
+                <h1>🏥 <span data-i18n="login_title">Connexion</span></h1>
+                <p data-i18n="login_subtitle">Système de Gestion Hospitalière</p>
+                <div class="input-group">
+                    <label>👤 <span data-i18n="doctor_name">Nom du médecin</span></label>
+                    <input type="text" id="nomMedecin" placeholder="Entrez votre nom">
+                </div>
+                <div class="input-group">
+                    <label>🔑 <span data-i18n="username">Identifiant</span></label>
+                    <input type="text" id="loginMedecin" placeholder="Entrez l'identifiant">
+                </div>
+                <div class="input-group">
+                    <label>🔒 <span data-i18n="password">Mot de passe</span></label>
+                    <input type="password" id="mdpMedecin" placeholder="Entrez le mot de passe">
+                </div>
+                <button class="btn-login" onclick="login()"><span data-i18n="login_button">SE CONNECTER</span></button>
+                
+                <div class="qr-section">
+                    <h3>📱 <span data-i18n="share_app">Partagez l'application</span></h3>
+                    <div id="qrcode"></div>
+                    <div class="app-link">
+                        <p><strong><span data-i18n="share_link">Lien de partage :</span></strong></p>
+                        <a href="#" id="appLink" target="_blank">Cliquez pour copier</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboardScreen" class="screen">
+        <div class="main-container">
+            <div class="header">
+                <h2>🏥 <span data-i18n="dashboard">Tableau de Bord</span></h2>
+                <button class="btn-back" onclick="showScreen('loginScreen')">🚪 <span data-i18n="logout">Déconnexion</span></button>
+            </div>
+            <div style="text-align: center; padding: 50px 20px;">
+                <div style="background: var(--card-bg); padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px var(--shadow); margin-bottom: 20px;">
+                    <h3 style="color: var(--text-primary); margin-bottom: 20px;" id="doctorWelcome">Bienvenue</h3>
+                    <p style="color: var(--text-secondary); font-size: 24px; font-weight: bold;" id="patientCount">0 patients enregistrés</p>
+                </div>
+                <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+                    <button class="btn-login" style="max-width: 300px;" onclick="showScreen('servicesScreen')">🩺 <span data-i18n="access_services">Accéder aux Services Médicaux</span></button>
+                    <button class="btn-login" style="max-width: 300px; background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);" onclick="showScreen('patientsListScreen')">📋 <span data-i18n="view_patients">Voir les patients</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="servicesScreen" class="screen">
+        <div class="main-container">
+            <div class="header">
+                <h2>🏥 <span data-i18n="medical_services">Services Médicaux</span></h2>
+                <button class="btn-back" onclick="showScreen('dashboardScreen')">← <span data-i18n="back">Retour</span></button>
+            </div>
+            <div class="services-grid" id="servicesGrid"></div>
+        </div>
+    </div>
+
+    <div id="chambresScreen" class="screen">
+        <div class="main-container">
+            <div class="header">
+                <h2>🛏️ <span data-i18n="rooms">Chambres d'Hospitalisation</span></h2>
+                <button class="btn-back" onclick="showScreen('servicesScreen')">← <span data-i18n="back">Retour</span></button>
+            </div>
+            <div class="search-bar">
+                <input type="text" placeholder="🔍 Rechercher un patient...">
+                <button class="btn-add" onclick="showScreen('patientScreen')">➕ <span data-i18n="new_patient">Nouveau Patient</span></button>
+            </div>
+            <div class="chambres-list" id="chambresList"></div>
+        </div>
+    </div>
+
+    <div id="patientScreen" class="screen">
+        <div class="main-container">
+            <div class="header">
+                <h2>📋 <span data-i18n="patient_file">Fiche Patient</span></h2>
+                <button class="btn-back" onclick="showScreen('chambresScreen')">← <span data-i18n="back">Retour</span></button>
+            </div>
+            
+            <div class="patient-form">
+                <div class="form-section">
+                    <h3>👤 <span data-i18n="personal_info">Informations Personnelles</span></h3>
+                    <div class="photo-upload">
+                        <div class="photo-preview" onclick="document.getElementById('photoInput').click()">
+                            <span id="photoPlaceholder">📷</span>
+                            <img id="photoPreview" style="display: none;">
+                        </div>
+                        <input type="file" id="photoInput" accept="image/*" style="display: none;" onchange="previewPhoto(this)">
+                        <div style="flex: 1;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label data-i18n="last_name">Nom</label>
+                                    <input type="text" id="nom">
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="first_name">Prénom</label>
+                                    <input type="text" id="prenom">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label data-i18n="age">Âge</label>
+                                    <input type="number" id="age">
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="blood_type">Groupe Sanguin</label>
+                                    <input type="text" id="groupeSanguin" placeholder="A+, B-, O+...">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label data-i18n="height">Taille (cm)</label>
+                            <input type="number" id="taille">
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="weight">Poids (kg)</label>
+                            <input type="number" id="poids">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>🔬 <span data-i18n="preop">Pré-opératoire</span></h3>
+                    <div class="form-group">
+                        <label data-i18n="diagnosis">Diagnostic</label>
+                        <textarea id="diagnostic"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="observation">Observation</label>
+                        <textarea id="observation"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="assessment">Bilan</label>
+                        <textarea id="bilan"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="doctors_opinion">Avis des médecins</label>
+                        <textarea id="avisMedecins"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="imaging">Image IRM/Ray X</label>
+                        <input type="file" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>⚕️ <span data-i18n="operation">Opération</span></h3>
+                    <div class="form-group">
+                        <label data-i18n="procedure">Geste fait</label>
+                        <textarea id="gesteFait"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="equipment">Matériel utilisé</label>
+                        <textarea id="materielUtilise"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>💊 <span data-i18n="postop">Post-opératoire</span></h3>
+                    <table class="postop-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="day">Jour</th>
+                                <th data-i18n="medication">Médicament</th>
+                                <th data-i18n="blood_pressure">TA</th>
+                                <th data-i18n="temperature">Température (°C)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Jour 1</strong></td>
+                                <td><input type="text"></td>
+                                <td><input type="text"></td>
+                                <td><input type="text"></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Jour 2</strong></td>
+                                <td><input type="text"></td>
+                                <td><input type="text"></td>
+                                <td><input type="text"></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Jour 3</strong></td>
+                                <td><input type="text"></td>
+                                <td><input type="text"></td>
+                                <td><input type="text"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <button class="btn-save" onclick="savePatient()">💾 <span data-i18n="save">Sauvegarder les données</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patients List Screen -->
+    <div id="patientsListScreen" class="screen">
+        <div class="main-container">
+            <div class="header">
+                <h2>📋 <span data-i18n="patients_list">Liste des Patients</span></h2>
+                <button class="btn-back" onclick="showScreen('dashboardScreen')">← <span data-i18n="back">Retour</span></button>
+            </div>
+            
+            <div class="search-bar">
+                <input type="text" id="searchPatientInput" placeholder="🔍 Rechercher un patient..." onkeyup="filterPatients(this.value)">
+                <button class="btn-add" onclick="showScreen('patientScreen')">➕ <span data-i18n="new_patient">Nouveau Patient</span></button>
+            </div>
+
+            <div id="patientsListContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        const translations = {
+            fr: {
+                settings: '⚙️ Paramètres',
+                theme: '🌙 Thème',
+                dark_mode: 'Mode sombre',
+                language: '🌍 Langue',
+                close: '✅ Fermer',
+                login_title: 'Connexion',
+                login_subtitle: 'Système de Gestion Hospitalière',
+                doctor_name: 'Nom du médecin',
+                username: 'Identifiant',
+                password: 'Mot de passe',
+                login_button: 'SE CONNECTER',
+                share_app: 'Partagez l\'application',
+                share_link: 'Lien de partage :',
+                dashboard: 'Tableau de Bord',
+                logout: 'Déconnexion',
+                access_services: 'Accéder aux Services Médicaux',
+                medical_services: 'Services Médicaux',
+                back: 'Retour',
+                rooms: 'Chambres d\'Hospitalisation',
+                new_patient: 'Nouveau Patient',
+                patient_file: 'Fiche Patient',
+                personal_info: 'Informations Personnelles',
+                last_name: 'Nom',
+                first_name: 'Prénom',
+                age: 'Âge',
+                blood_type: 'Groupe Sanguin',
+                height: 'Taille (cm)',
+                weight: 'Poids (kg)',
+                preop: 'Pré-opératoire',
+                diagnosis: 'Diagnostic',
+                observation: 'Observation',
+                assessment: 'Bilan',
+                doctors_opinion: 'Avis des médecins',
+                imaging: 'Image IRM/Ray X',
+                operation: 'Opération',
+                procedure: 'Geste fait',
+                equipment: 'Matériel utilisé',
+                postop: 'Post-opératoire',
+                day: 'Jour',
+                medication: 'Médicament',
+                blood_pressure: 'TA',
+                temperature: 'Température (°C)',
+                save: 'Sauvegarder les données',
+                room: 'Chambre',
+                bed_door: 'Lit côté porte',
+                bed_window: 'Lit côté fenêtre',
+                available: 'Libre',
+                orthopedics: 'Orthopédie',
+                cardiology: 'Cardiologie',
+                ophthalmology: 'Ophtalmologie',
+                emergency: 'UMC Urgences',
+                maternity: 'Maternité',
+                hematology: 'Hématologie',
+                ent: 'ORL',
+                oncology: 'Oncologie',
+                pediatrics: 'Pédiatrie',
+                stomatology: 'Stomatologie',
+                gastroenterology: 'Gastro-entérologie',
+                infectious: 'Infection'
+            },
+            ar: {
+                settings: '⚙️ الإعدادات',
+                theme: '🌙 المظهر',
+                dark_mode: 'الوضع الداكن',
+                language: '🌍 اللغة',
+                close: '✅ إغلاق',
+                login_title: 'تسجيل الدخول',
+                login_subtitle: 'نظام إدارة المستشفى',
+                doctor_name: 'اسم الطبيب',
+                username: 'اسم المستخدم',
+                password: 'كلمة المرور',
+                login_button: 'تسجيل الدخول',
+                share_app: 'مشاركة التطبيق',
+                share_link: 'رابط المشاركة:',
+                dashboard: 'لوحة التحكم',
+                logout: 'تسجيل الخروج',
+                access_services: 'الوصول إلى الخدمات الطبية',
+                medical_services: 'الخدمات الطبية',
+                back: 'رجوع',
+                rooms: 'غرف الاستشفاء',
+                new_patient: 'مريض جديد',
+                patient_file: 'بطاقة المريض',
+                personal_info: 'المعلومات الشخصية',
+                last_name: 'اللقب',
+                first_name: 'الاسم',
+                age: 'العمر',
+                blood_type: 'فصيلة الدم',
+                height: 'الطول (سم)',
+                weight: 'الوزن (كغ)',
+                preop: 'ما قبل العملية',
+                diagnosis: 'التشخيص',
+                observation: 'الملاحظات',
+                assessment: 'الفحوصات',
+                doctors_opinion: 'آراء الأطباء',
+                imaging: 'صورة الرنين المغناطيسي / الأشعة',
+                operation: 'العملية الجراحية',
+                procedure: 'الإجراء المنفذ',
+                equipment: 'المعدات المستخدمة',
+                postop: 'ما بعد العملية',
+                day: 'اليوم',
+                medication: 'الدواء',
+                blood_pressure: 'ضغط الدم',
+                temperature: 'الحرارة (°س)',
+                save: 'حفظ البيانات',
+                room: 'الغرفة',
+                bed_door: 'السرير جانب الباب',
+                bed_window: 'السرير جانب النافذة',
+                available: 'متاح',
+                orthopedics: 'جراحة العظام',
+                cardiology: 'أمراض القلب',
+                ophthalmology: 'طب العيون',
+                emergency: 'الطوارئ',
+                maternity: 'الولادة',
+                hematology: 'أمراض الدم',
+                ent: 'الأنف والأذن والحنجرة',
+                oncology: 'الأورام',
+                pediatrics: 'طب الأطفال',
+                stomatology: 'طب الأسنان',
+                gastroenterology: 'الجهاز الهضمي',
+                infectious: 'الأمراض المعدية'
+            },
+            en: {
+                settings: '⚙️ Settings',
+                theme: '🌙 Theme',
+                dark_mode: 'Dark mode',
+                language: '🌍 Language',
+                close: '✅ Close',
+                login_title: 'Login',
+                login_subtitle: 'Hospital Management System',
+                doctor_name: 'Doctor\'s name',
+                username: 'Username',
+                password: 'Password',
+                login_button: 'LOGIN',
+                share_app: 'Share the application',
+                share_link: 'Share link:',
+                dashboard: 'Dashboard',
+                logout: 'Logout',
+                access_services: 'Access Medical Services',
+                medical_services: 'Medical Services',
+                back: 'Back',
+                rooms: 'Hospital Rooms',
+                new_patient: 'New Patient',
+                patient_file: 'Patient File',
+                personal_info: 'Personal Information',
+                last_name: 'Last Name',
+                first_name: 'First Name',
+                age: 'Age',
+                blood_type: 'Blood Type',
+                height: 'Height (cm)',
+                weight: 'Weight (kg)',
+                preop: 'Pre-operative',
+                diagnosis: 'Diagnosis',
+                observation: 'Observation',
+                assessment: 'Assessment',
+                doctors_opinion: 'Doctors\' opinion',
+                imaging: 'MRI/X-Ray Image',
+                operation: 'Operation',
+                procedure: 'Procedure performed',
+                equipment: 'Equipment used',
+                postop: 'Post-operative',
+                day: 'Day',
+                medication: 'Medication',
+                blood_pressure: 'BP',
+                temperature: 'Temperature (°C)',
+                save: 'Save data',
+                room: 'Room',
+                bed_door: 'Bed near door',
+                bed_window: 'Bed near window',
+                available: 'Available',
+                orthopedics: 'Orthopedics',
+                cardiology: 'Cardiology',
+                ophthalmology: 'Ophthalmology',
+                emergency: 'Emergency',
+                maternity: 'Maternity',
+                hematology: 'Hematology',
+                ent: 'ENT',
+                oncology: 'Oncology',
+                pediatrics: 'Pediatrics',
+                stomatology: 'Stomatology',
+                gastroenterology: 'Gastroenterology',
+                infectious: 'Infectious Diseases'
+            }
+        };
+
+        const services = [
+            { key: 'orthopedics', icon: 'services/orthopedie.png' },
+            { key: 'cardiology', icon: 'services/cardiologie.png' },
+            { key: 'ophthalmology', icon: 'services/eye.png' },
+            { key: 'emergency', icon: 'services/umc_urgences.png' },
+            { key: 'maternity', icon: 'services/maternity.png' },
+            { key: 'hematology', icon: 'services/hematology.png' },
+            { key: 'ent', icon: 'services/orl.png' },
+            { key: 'oncology', icon: 'services/oncologie.png' },
+            { key: 'pediatrics', icon: 'services/pediatrie.png' },
+            { key: 'stomatology', icon: 'services/stomatologie.png' },
+            { key: 'gastroenterology', icon: 'services/gastro_enterologie.png' },
+            { key: 'infectious', icon: 'services/infection.png' }
+        ];
+
+        let currentLang = 'fr';
+        let isDarkMode = false;
+        let currentDoctor = null;
+        let patients = {};
+
+        // Load data from localStorage
+        function loadData() {
+            const savedPatients = localStorage.getItem('hospitalPatients');
+            if (savedPatients) {
+                patients = JSON.parse(savedPatients);
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('hospitalPatients', JSON.stringify(patients));
+        }
+
+        // Get patients for current doctor
+        function getDoctorPatients() {
+            if (!currentDoctor) return [];
+            return patients[currentDoctor] || [];
+        }
+
+        // Add or update patient
+        function savePatientData(patientData) {
+            if (!currentDoctor) {
+                alert('⚠️ Erreur: Aucun médecin connecté');
+                return;
+            }
+            
+            if (!patients[currentDoctor]) {
+                patients[currentDoctor] = [];
+            }
+            
+            // Add timestamp
+            patientData.id = Date.now();
+            patientData.dateCreation = new Date().toLocaleString();
+            
+            patients[currentDoctor].push(patientData);
+            saveData();
+        }
+
+        function translate(key) {
+            return translations[currentLang][key] || key;
+        }
+
+        function updateTranslations() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.textContent = translate(key);
+            });
+
+            if (currentLang === 'ar') {
+                document.documentElement.setAttribute('dir', 'rtl');
+                document.documentElement.setAttribute('lang', 'ar');
+            } else {
+                document.documentElement.setAttribute('dir', 'ltr');
+                document.documentElement.setAttribute('lang', currentLang);
+            }
+
+            renderServices();
+            generateChambres();
+        }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            updateTranslations();
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : '');
+            document.getElementById('themeToggle').classList.toggle('active', isDarkMode);
+        }
+
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            if (screenId === 'chambresScreen') {
+                generateChambres();
+                displayPatientsList();
+            } else if (screenId === 'servicesScreen') {
+                renderServices();
+            } else if (screenId === 'dashboardScreen') {
+                displayDoctorInfo();
+            } else if (screenId === 'patientsListScreen') {
+                displayPatientsList();
+            }
+        }
+
+        function displayDoctorInfo() {
+            const doctorName = localStorage.getItem('doctorName') || currentDoctor;
+            const patientCount = getDoctorPatients().length;
+            
+            const welcomeEl = document.getElementById('doctorWelcome');
+            const countEl = document.getElementById('patientCount');
+            
+            if (welcomeEl) {
+                const welcomeText = currentLang === 'fr' ? `Bienvenue Dr. ${doctorName}` :
+                                   currentLang === 'ar' ? `مرحباً د. ${doctorName}` :
+                                   `Welcome Dr. ${doctorName}`;
+                welcomeEl.textContent = welcomeText;
+            }
+            
+            if (countEl) {
+                const countText = currentLang === 'fr' ? `${patientCount} patient(s) enregistré(s)` :
+                                 currentLang === 'ar' ? `${patientCount} مريض مسجل` :
+                                 `${patientCount} registered patient(s)`;
+                countEl.textContent = countText;
+            }
+        }
+
+        function displayPatientsList() {
+            const container = document.getElementById('patientsListContainer');
+            if (!container) return;
+            
+            const patientsList = getDoctorPatients();
+            container.innerHTML = '';
+            
+            if (patientsList.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px;">
+                        <div style="font-size: 80px; margin-bottom: 20px;">👨‍⚕️</div>
+                        <h3 style="color: var(--text-primary); margin-bottom: 10px;">${translate('no_patients')}</h3>
+                        <button class="btn-add" onclick="showScreen('patientScreen')" style="margin-top: 20px;">
+                            ➕ ${translate('new_patient')}
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            patientsList.forEach((patient, index) => {
+                const card = document.createElement('div');
+                card.className = 'chambre-card';
+                card.style.cursor = 'pointer';
+                
+                const photoHtml = patient.photo ? 
+                    `<img src="${patient.photo}" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary-color);">` :
+                    `<div style="width: 100px; height: 100px; border-radius: 50%; background: var(--bg-gradient-1); display: flex; align-items: center; justify-content: center; font-size: 50px; border: 3px solid var(--primary-color);">👤</div>`;
+                
+                card.innerHTML = `
+                    <div style="display: flex; gap: 20px; align-items: center; margin-bottom: 15px;">
+                        ${photoHtml}
+                        <div style="flex: 1;">
+                            <h3 style="margin-bottom: 5px; font-size: 22px;">${patient.nom} ${patient.prenom}</h3>
+                            <p style="color: var(--text-muted); margin-bottom: 3px;">👤 ${translate('age')}: ${patient.age} ans</p>
+                            <p style="color: var(--text-muted);">🩸 ${translate('blood_type')}: ${patient.groupeSanguin || 'N/A'}</p>
+                        </div>
+                    </div>
+                    
+                    <div style="background: var(--bg-gradient-1); padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                        <p style="color: var(--text-secondary); margin-bottom: 5px;">📋 <strong>${translate('diagnosis')}:</strong> ${patient.diagnostic || 'N/A'}</p>
+                        <p style="color: var(--text-muted); font-size: 13px;">⏰ ${translate('created_on')}: ${patient.dateCreation}</p>
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-lit libre" style="flex: 1;" onclick="viewPatientDetails(${index})">
+                            👁️ ${translate('view_details')}
+                        </button>
+                        <button class="btn-save" style="flex: 0; padding: 12px 20px; background: linear-gradient(135deg, #f44336 0%, #e57373 100%);" onclick="deletePatient(${index})">
+                            🗑️
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        function viewPatientDetails(index) {
+            const patientsList = getDoctorPatients();
+            const patient = patientsList[index];
+            
+            if (!patient) return;
+            
+            // Fill form with patient data
+            document.getElementById('nom').value = patient.nom || '';
+            document.getElementById('prenom').value = patient.prenom || '';
+            document.getElementById('age').value = patient.age || '';
+            document.getElementById('groupeSanguin').value = patient.groupeSanguin || '';
+            document.getElementById('taille').value = patient.taille || '';
+            document.getElementById('poids').value = patient.poids || '';
+            document.getElementById('diagnostic').value = patient.diagnostic || '';
+            document.getElementById('observation').value = patient.observation || '';
+            document.getElementById('bilan').value = patient.bilan || '';
+            document.getElementById('avisMedecins').value = patient.avisMedecins || '';
+            document.getElementById('gesteFait').value = patient.gesteFait || '';
+            document.getElementById('materielUtilise').value = patient.materielUtilise || '';
+            
+            if (patient.photo) {
+                document.getElementById('photoPreview').src = patient.photo;
+                document.getElementById('photoPreview').style.display = 'block';
+                document.getElementById('photoPlaceholder').style.display = 'none';
+            }
+            
+            showScreen('patientScreen');
+        }
+
+        function deletePatient(index) {
+            if (!confirm(translate('confirm_delete'))) return;
+            
+            if (!currentDoctor || !patients[currentDoctor]) return;
+            
+            patients[currentDoctor].splice(index, 1);
+            saveData();
+            
+            alert('✅ ' + translate('patient_deleted'));
+            displayPatientsList();
+            displayDoctorInfo();
+        }
+
+        function filterPatients(query) {
+            const patientsList = getDoctorPatients();
+            const container = document.getElementById('patientsListContainer');
+            
+            const filtered = patientsList.filter(p => 
+                p.nom.toLowerCase().includes(query.toLowerCase()) ||
+                p.prenom.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            container.innerHTML = '';
+            
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px;">
+                        <div style="font-size: 60px; margin-bottom: 20px;">🔍</div>
+                        <h3 style="color: var(--text-primary);">Aucun résultat trouvé</h3>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Re-render filtered patients
+            displayPatientsList();
+        }
+
+        function login() {
+            const nom = document.getElementById('nomMedecin').value;
+            const loginVal = document.getElementById('loginMedecin').value;
+            const mdp = document.getElementById('mdpMedecin').value;
+            
+            if (nom && loginVal && mdp) {
+                // Save current doctor username
+                currentDoctor = loginVal;
+                localStorage.setItem('currentDoctor', currentDoctor);
+                localStorage.setItem('doctorName', nom);
+                
+                showScreen('dashboardScreen');
+                
+                // Show welcome message
+                const welcomeMsg = currentLang === 'fr' ? `Bienvenue Dr. ${nom}` :
+                                  currentLang === 'ar' ? `مرحباً د. ${nom}` :
+                                  `Welcome Dr. ${nom}`;
+                alert('✅ ' + welcomeMsg);
+            } else {
+                alert('⚠️ ' + (currentLang === 'fr' ? 'Veuillez remplir tous les champs' : 
+                              currentLang === 'ar' ? 'يرجى ملء جميع الحقول' : 
+                              'Please fill all fields'));
+            }
+        }
+
+        function renderServices() {
+            const grid = document.getElementById('servicesGrid');
+            grid.innerHTML = '';
+            
+            services.forEach(service => {
+                const card = document.createElement('div');
+                card.className = 'service-card';
+                card.onclick = () => showScreen('chambresScreen');
+                
+                card.innerHTML = `
+                    <div class="service-icon">
+                        <img src="${service.icon}" alt="${translate(service.key)}" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzE5NzZkMiI+PHBhdGggZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDEyIDJ6bTAgMThjLTQuNDEgMC04LTMuNTktOC04czMuNTktOCA4LTggOCAzLjU5IDggOC0zLjU5IDgtOCA4em0tMS00aC0yVjhoMnY4em0wLTEwSDlWNmgydjJ6Ii8+PC9zdmc+'">
+                    </div>
+                    <h3>${translate(service.key)}</h3>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function generateChambres() {
+            const container = document.getElementById('chambresList');
+            container.innerHTML = '';
+            
+            for (let i = 1; i <= 18; i++) {
+                const nbLits = i === 18 ? 1 : 2;
+                const chambreCard = document.createElement('div');
+                chambreCard.className = 'chambre-card';
+                
+                let litsHtml = '';
+                for (let j = 1; j <= nbLits; j++) {
+                    const litName = j === 1 ? translate('bed_door') : translate('bed_window');
+                    litsHtml += `
+                        <div class="lit-card">
+                            <h4>🛏️ ${litName}</h4>
+                            <button class="btn-lit libre" onclick="openPatient(${i}, ${j})">✅ ${translate('available')}</button>
+                        </div>
+                    `;
+                }
+                
+                chambreCard.innerHTML = `
+                    <h3>🚪 ${translate('room')} ${i}</h3>
+                    <div class="lits-container">
+                        ${litsHtml}
+                    </div>
+                `;
+                
+                container.appendChild(chambreCard);
+            }
+        }
+
+        function openPatient(chambre, lit) {
+            showScreen('patientScreen');
+        }
+
+        function previewPhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('photoPreview').src = e.target.result;
+                    document.getElementById('photoPreview').style.display = 'block';
+                    document.getElementById('photoPlaceholder').style.display = 'none';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function savePatient() {
+            const patientData = {
+                nom: document.getElementById('nom').value,
+                prenom: document.getElementById('prenom').value,
+                age: document.getElementById('age').value,
+                groupeSanguin: document.getElementById('groupeSanguin').value,
+                taille: document.getElementById('taille').value,
+                poids: document.getElementById('poids').value,
+                diagnostic: document.getElementById('diagnostic').value,
+                observation: document.getElementById('observation').value,
+                bilan: document.getElementById('bilan').value,
+                avisMedecins: document.getElementById('avisMedecins').value,
+                gesteFait: document.getElementById('gesteFait').value,
+                materielUtilise: document.getElementById('materielUtilise').value,
+                photo: document.getElementById('photoPreview').src || null
+            };
+            
+            // Validate required fields
+            if (!patientData.nom || !patientData.prenom) {
+                alert('⚠️ ' + (currentLang === 'fr' ? 'Le nom et prénom sont obligatoires' : 
+                              currentLang === 'ar' ? 'الاسم واللقب مطلوبان' : 
+                              'Name and first name are required'));
+                return;
+            }
+            
+            savePatientData(patientData);
+            
+            alert('✅ ' + (currentLang === 'fr' ? 'Données du patient sauvegardées avec succès!' : 
+                          currentLang === 'ar' ? 'تم حفظ بيانات المريض بنجاح!' : 
+                          'Patient data saved successfully!'));
+            
+            // Show patient count
+            const count = getDoctorPatients().length;
+            alert('📊 ' + (currentLang === 'fr' ? `Vous avez maintenant ${count} patient(s) enregistré(s)` :
+                          currentLang === 'ar' ? `لديك الآن ${count} مريض مسجل` :
+                          `You now have ${count} registered patient(s)`));
+            
+            // Clear form
+            document.getElementById('nom').value = '';
+            document.getElementById('prenom').value = '';
+            document.getElementById('age').value = '';
+            document.getElementById('groupeSanguin').value = '';
+            document.getElementById('taille').value = '';
+            document.getElementById('poids').value = '';
+            document.getElementById('diagnostic').value = '';
+            document.getElementById('observation').value = '';
+            document.getElementById('bilan').value = '';
+            document.getElementById('avisMedecins').value = '';
+            document.getElementById('gesteFait').value = '';
+            document.getElementById('materielUtilise').value = '';
+            document.getElementById('photoPreview').style.display = 'none';
+            document.getElementById('photoPlaceholder').style.display = 'block';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('settingsModal');
+            if (event.target === modal) {
+                closeSettings();
+            }
+        }
+
+        window.onload = function() {
+            // Load saved data
+            loadData();
+            
+            // Check if doctor is already logged in
+            const savedDoctor = localStorage.getItem('currentDoctor');
+            if (savedDoctor) {
+                currentDoctor = savedDoctor;
+            }
+            
+            renderServices();
+            generateChambres();
+            
+            const currentUrl = window.location.href;
+            
+            new QRCode(document.getElementById("qrcode"), {
+                text: currentUrl,
+                width: 256,
+                height: 256,
+                colorDark: "#1976d2",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            const linkElement = document.getElementById('appLink');
+            linkElement.href = currentUrl;
+            linkElement.textContent = currentUrl;
+            
+            linkElement.onclick = function(e) {
+                e.preventDefault();
+                navigator.clipboard.writeText(currentUrl).then(function() {
+                    alert('✅ ' + (currentLang === 'fr' ? 'Lien copié dans le presse-papiers!' : 
+                                  currentLang === 'ar' ? 'تم نسخ الرابط!' : 
+                                  'Link copied to clipboard!'));
+                }).catch(function() {
+                    alert('📋 ' + currentUrl);
+                });
+            };
+        };
+    </script>
+
+</body>
+</html>
