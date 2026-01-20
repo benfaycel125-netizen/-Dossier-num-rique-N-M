@@ -3,8 +3,117 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Système de Gestion Hospitalière</title>
+    <title>Rôle de l'infirmière dans la prise en charge post-opératoire PTG</title>
+
+    <!-- Reveal.js CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.17.1/dist/reveal.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.17.1/dist/theme/white.css" id="theme">
+
+    <!-- Medical Theme CSS -->
     <style>
+        :root {
+            --medical-blue: #1976d2;
+            --medical-green: #4caf50;
+            --medical-white: #ffffff;
+            --medical-light-blue: #e3f2fd;
+            --medical-light-green: #e8f5e8;
+            --text-primary: #1565c0;
+            --text-secondary: #424242;
+            --shadow: rgba(0,0,0,0.1);
+        }
+
+        .reveal {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .reveal h1, .reveal h2, .reveal h3 {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .reveal .slides section {
+            background: linear-gradient(135deg, var(--medical-light-blue) 0%, var(--medical-white) 100%);
+            border-left: 5px solid var(--medical-blue);
+        }
+
+        .title-slide {
+            background: linear-gradient(135deg, var(--medical-blue) 0%, var(--medical-green) 100%);
+            color: white;
+        }
+
+        .title-slide h1 {
+            color: white !important;
+            font-size: 2.5em;
+        }
+
+        .title-slide h2 {
+            color: rgba(255,255,255,0.9) !important;
+            font-size: 1.8em;
+        }
+
+        .medical-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .bullet-points li {
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            line-height: 1.6;
+        }
+
+        .highlight {
+            background: var(--medical-light-green);
+            padding: 10px 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--medical-green);
+        }
+
+        .image-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .image-container img {
+            max-width: 80%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+
+        .nurse-role {
+            background: var(--medical-light-blue);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .conclusion {
+            background: linear-gradient(135deg, var(--medical-green) 0%, var(--medical-blue) 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .conclusion h2 {
+            color: white !important;
+        }
+
+        .fragment {
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .fragment.visible {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .reveal h1 { font-size: 2em; }
+            .reveal h2 { font-size: 1.5em; }
+            .bullet-points li { font-size: 1.1em; }
+        }
+    </style>
         * {
             margin: 0;
             padding: 0;
